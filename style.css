@@ -4,7 +4,7 @@ Theme Name:     Unyson+ Theme
 Theme URI:      http://lastimosa.com.ph/unysonplus
 Description:    Bootstrap 5 WordPress theme for the Unyson+ framework. Requires the UnysonPlus plugin (the Unyson+ framework) to be installed and active — without it the theme’s features are disabled and an admin notice prompts you to install it.
 Requires Plugins: unysonplus
-Version: 2.6.67
+Version: 2.6.71
 Author:         Jon-Michael Lastimosa
 Author URI:     http://jon-michael.lastimosa.com.ph
 License:        GNU General Public License v2 or later
@@ -273,12 +273,36 @@ body .container {
 	body .fw-container,
 	body .container { max-width: var(--container-max-mobile, 100%); }
 }
+/* Large desktop (>= 1200px): the Container Width's xl tab. Unset = the Desktop width, as before. */
+@media (min-width: 1200px) {
+	body .fw-container,
+	body .container { max-width: calc(var(--container-max-large, var(--container-max-desktop, 1170px)) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
+}
+/* Wide (>= 1400px) and Full HD (>= 1920px): Container Width's More screen sizes tabs. Unset = the next smaller tab. */
+@media (min-width: 1400px) {
+	body .fw-container,
+	body .container { max-width: calc(var(--container-max-wide, var(--container-max-large, var(--container-max-desktop, 1170px))) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
+}
+@media (min-width: 1920px) {
+	body .fw-container,
+	body .container { max-width: calc(var(--container-max-fullhd, var(--container-max-wide, var(--container-max-large, var(--container-max-desktop, 1170px)))) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
+}
 /* Header Container Width (Header → Layout) — lets the header bar use its OWN content width,
    independent of the site-wide Container Width the body/footer use (a common source pattern:
    a header on `max-w-7xl px-8` renders narrower content than a footer on `max-w-7xl`). When
    --header-container-max is unset it falls back to the global, so the header is unchanged. */
 body .site-header .fw-container {
 	max-width: calc(var(--header-container-max, var(--container-max-desktop, 1170px)) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem)));
+}
+@media (min-width: 1200px) {
+	/* The global Container Width's Large desktop tab reaches the header too (unless Header → Layout sets its own). */
+	body .site-header .fw-container { max-width: calc(var(--header-container-max, var(--container-max-large, var(--container-max-desktop, 1170px))) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
+}
+@media (min-width: 1400px) {
+	body .site-header .fw-container { max-width: calc(var(--header-container-max, var(--container-max-wide, var(--container-max-large, var(--container-max-desktop, 1170px)))) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
+}
+@media (min-width: 1920px) {
+	body .site-header .fw-container { max-width: calc(var(--header-container-max, var(--container-max-fullhd, var(--container-max-wide, var(--container-max-large, var(--container-max-desktop, 1170px))))) + 2 * var(--container-gutter, clamp(1.25rem, 3vw, 2rem))); }
 }
 
 /* Headings — driven by Typography tokens (Preset scale or per-heading overrides).

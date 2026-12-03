@@ -63,6 +63,11 @@ function column( width, items, overrides = {} ) {
 	const atts = merge( TPL.column, overrides );
 	atts.unique_id = uid();
 	atts.w_desktop = 'default';
+	// A 2/3 column is a centred text block: push it in by 2/12 from tablet up so it sits in the middle
+	// (without this it hugs the left of the row).
+	if ( width === '2_3' && ! overrides.col_offset ) {
+		atts.col_offset = { base: 'none', md: '2', lg: '' };
+	}
 	return { type: 'column', width, _items: items, atts };
 }
 
@@ -145,9 +150,12 @@ TEMPLATES.landing = {
 					heading: 'h1',
 					alignment: 'center',
 				} ),
+			], { content_h: 'center' } ),
+			// The two buttons side by side, centred under the heading.
+			column( '2_3', [
 				btn( 'Get started', '#', 'btn-primary' ),
 				btn( 'Learn more', '#', 'btn-outline' ),
-			], { content_h: 'center' } ),
+			], { content_h: 'center', content_direction: 'row', content_gap: { base: '3', md: '', lg: '' } } ),
 		], { content_valign: 'center' } ),
 
 		section( [

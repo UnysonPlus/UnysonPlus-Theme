@@ -187,13 +187,24 @@ $options = [
 					'layout_container_width' => [
 						'type'  => 'responsive',
 						'label' => __( 'Container Width', 'unysonplus' ),
-						'desc'  => __( 'Max width of the boxed content container per device — use the Phone / Tablet / Desktop tabs. 100% = full width. Full-Width containers ignore this.', 'unysonplus' ),
+						'desc'  => __( 'Max width of the boxed content container per device — use the device tabs: Phone, Tablet, Desktop and Large desktop, plus Phone landscape, Wide and Full HD with More Screen Sizes on (a blank tab keeps the smaller one). 100% = full width. Full-Width containers ignore this.', 'unysonplus' ),
 						'value' => [
 							'base' => [ 'value' => '100',  'unit' => '%' ],
 							'md'   => [ 'value' => '720',  'unit' => 'px' ],
 							'lg'   => [ 'value' => '1170', 'unit' => 'px' ],
 						],
 						'inner' => [ 'type' => 'unit-input', 'units' => [ 'px', 'rem', 'em', '%' ], 'min' => 0 ],
+					],
+					/* More screen sizes (roadmap 8e): adds Phone landscape (≥576), Wide (≥1400) and Full HD (≥1920) tabs to
+					   every per-device option. Read by fw_breakpoints_more_enabled() in the plugin. Off keeps four tabs;
+					   turning it off later hides and ignores values set for those sizes without deleting them. */
+					'layout_more_breakpoints' => [
+						'label'        => __( 'More Screen Sizes', 'unysonplus' ),
+						'desc'         => __( 'Add Phone landscape (576px and up), Wide (1400px and up) and Full HD (1920px and up) tabs to every per-device option, next to Phone, Tablet, Desktop and Large desktop. Turning it off hides those tabs again; values already set for them are kept but not used.', 'unysonplus' ),
+						'type'         => 'switch',
+						'value'        => 'no',
+						'right-choice' => [ 'value' => 'yes', 'label' => __( 'On', 'unysonplus' ) ],
+						'left-choice'  => [ 'value' => 'no',  'label' => __( 'Off', 'unysonplus' ) ],
 					],
 					'layout_roundness' => [
 						'label'   => __( 'Border Roundness', 'unysonplus' ),

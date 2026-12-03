@@ -391,7 +391,7 @@ if ( ! function_exists( 'unysonplus_theme_vars_layout' ) ) :
 			if ( ( $v = $lget( 'base_focus_width' ) ) !== '' ) { $out['--focus-width'] = unysonplus_css_length( $v ); }
 
 			// General → Layout: responsive container max-widths (per device).
-			// Container Width — one responsive control ({base:Phone, md:Tablet, lg:Desktop},
+			// Container Width — one responsive control ({base:Phone, md:Tablet, lg:Desktop, xl:Large desktop},
 			// each a CSS length string; mobile-first, a blank device inherits the smaller).
 			// Emits the --container-max-* vars consumed by .fw-container / .container.
 			$cw = $lget( 'layout_container_width' );
@@ -399,11 +399,21 @@ if ( ! function_exists( 'unysonplus_theme_vars_layout' ) ) :
 				$cw_base = unysonplus_css_length( isset( $cw['base'] ) ? $cw['base'] : '' );
 				$cw_md   = unysonplus_css_length( isset( $cw['md'] ) ? $cw['md'] : '' );
 				$cw_lg   = unysonplus_css_length( isset( $cw['lg'] ) ? $cw['lg'] : '' );
+				$cw_xl   = unysonplus_css_length( isset( $cw['xl'] ) ? $cw['xl'] : '' );
 				$cw_tablet  = ( $cw_md !== '' ) ? $cw_md : $cw_base;
 				$cw_desktop = ( $cw_lg !== '' ) ? $cw_lg : $cw_tablet;
 				if ( $cw_base    !== '' ) { $out['--container-max-mobile']  = $cw_base; }
 				if ( $cw_tablet  !== '' ) { $out['--container-max-tablet']  = $cw_tablet; }
 				if ( $cw_desktop !== '' ) { $out['--container-max-desktop'] = $cw_desktop; }
+				// Large desktop (xl, >= 1200px): only when set; blank keeps the Desktop width.
+				if ( $cw_xl      !== '' ) { $out['--container-max-large']   = $cw_xl; }
+				// Wide (xxl, >= 1400px) and Full HD (xxxl, >= 1920px), the More screen sizes tiers: only when that is on.
+				if ( function_exists( 'fw_breakpoints_more_enabled' ) && fw_breakpoints_more_enabled() ) {
+					$cw_xxl  = unysonplus_css_length( isset( $cw['xxl'] ) ? $cw['xxl'] : '' );
+					$cw_xxxl = unysonplus_css_length( isset( $cw['xxxl'] ) ? $cw['xxxl'] : '' );
+					if ( $cw_xxl  !== '' ) { $out['--container-max-wide']   = $cw_xxl; }
+					if ( $cw_xxxl !== '' ) { $out['--container-max-fullhd'] = $cw_xxxl; }
+				}
 			} else {
 				// Legacy fallback: pre-merge per-device keys (guard on resolved length).
 				if ( ( $v = unysonplus_css_length( $lget( 'layout_container_width_desktop' ) ) ) !== '' ) { $out['--container-max-desktop'] = $v; }

@@ -22,7 +22,7 @@ $options = [
 		'inner-options' => [
 			'dark_mode_enable' => [
 				'label' => __( 'Enable', 'unysonplus' ),
-				'desc'  => __( 'Adds a floating light/dark/auto toggle to every page. Uses Bootstrap 5.3 data-bs-theme so components inherit the dark palette automatically.', 'unysonplus' ),
+				'desc'  => __( 'Adds a floating light/dark/auto toggle to every page. Uses Bootstrap 5.3 data-bs-theme so components inherit the dark palette automatically. To choose the dark colours yourself, add a Colour Mode with Use as Dark mode on (Components → Color Presets → Colour Modes).', 'unysonplus' ),
 				'type'  => 'switch',
 				'value' => 'no',
 			],

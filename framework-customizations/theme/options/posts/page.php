@@ -90,6 +90,11 @@ $layout_options = [
 		'type'         => 'group',
 		'show_borders' => false,
 		'options'      => [
+			// Colour mode (roadmap 8d): this page in one of Theme Settings → Colors → Colour Modes. Stored as the
+			// `color_mode` post option; the plugin prints it on <html> as data-fw-mode (presets/color-modes.php).
+			'color_mode' => function_exists( 'unysonplus_color_mode_option' )
+				? unysonplus_color_mode_option( __( 'Show this page in one of the Colour Modes set in Theme Settings → Colors (for example Dark).', 'unysonplus' ), __( 'Same as the site', 'unysonplus' ) )
+				: [ 'type' => 'hidden', 'value' => '' ],
 			'page_bg_color' => unysonplus_page_meta_color(
 				__( 'Page Background Color', 'unysonplus' ),
 				__( 'Leave on the preset "Default" to inherit the site background.', 'unysonplus' ),
