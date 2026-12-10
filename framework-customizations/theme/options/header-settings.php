@@ -11,6 +11,13 @@ $options = [
 				'title'   => __( 'Header Settings', 'unysonplus' ),
 				'type'    => 'box',
 				'options' => [
+					// Live preview of the real header, rendered with the current (pending) settings.
+					// Value-less; sits above the sub-tabs so it stays visible whichever one is open.
+					'header_preview' => [
+						'type'  => 'header-preview',
+						'label' => false,
+						'desc'  => false,
+					],
 					'tab_options' => [
 						'title'   => __( 'Identity', 'unysonplus' ),
 						'type'    => 'tab',

@@ -85,8 +85,31 @@ if ( function_exists( 'fw_get_db_settings_option' ) ) {
 		'text' => $upw_text,
 	) );
 }
+// Design Library — curate the configured Theme Settings image-pickers (menu item
+// style, …): essentials inline + a "Browse all styles" modal for the rest. Admin,
+// UI-only. The script self-guards (does nothing unless it finds a configured
+// picker), so it's safe to enqueue on every admin page like the siblings above.
+require_once get_template_directory() . '/inc/includes/design-library.php';
+wp_enqueue_style(
+	'unysonplus-design-library',
+	get_template_directory_uri() . '/assets/css/design-library.css',
+	array(),
+	$upw_theme_ver
+);
+wp_enqueue_script(
+	'unysonplus-design-library',
+	get_template_directory_uri() . '/assets/js/design-library.js',
+	array( 'jquery' ),
+	$upw_theme_ver,
+	true
+);
+wp_localize_script( 'unysonplus-design-library', 'upwDesignLibrary', array(
+	'pickers' => unysonplus_design_library_config(),
+	'l10n'    => unysonplus_design_library_l10n(),
+) );
+
 /*
-if($hook == 'post.php' || $hook == 'post-new.php') {	
+if($hook == 'post.php' || $hook == 'post-new.php') {
 	wp_enqueue_style(
 		'post-editor',
 		get_template_directory_uri() . '/css/post-editor.css',

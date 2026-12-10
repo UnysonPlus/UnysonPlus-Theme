@@ -119,7 +119,19 @@ $options = [
 			'footer' => [
 				'title'   => __( 'Footer Settings', 'unysonplus' ),
 				'type'    => 'box',
-				'options' => $footer_subtabs,
+				'options' => array_merge(
+					[
+						// Live preview of the real footer, rendered with the current (pending) settings.
+						// Value-less; sits above the sub-tabs so it stays visible whichever one is open.
+						'footer_preview' => [
+							'type'  => 'header-preview',
+							'part'  => 'footer',
+							'label' => false,
+							'desc'  => false,
+						],
+					],
+					$footer_subtabs
+				),
 			],
 		],
 	],

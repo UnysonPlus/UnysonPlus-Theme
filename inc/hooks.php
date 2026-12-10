@@ -811,6 +811,7 @@ if (! function_exists('unysonplus_include_custom_option_types')) :
         function unysonplus_include_custom_option_types() {
                 require_once dirname(__FILE__) . '/includes/option-types/fw-multi-inline/class-fw-option-type-fw-multi-inline.php';
                 require_once dirname(__FILE__) . '/includes/option-types/preset-loader/class-fw-option-type-preset-loader.php';
+                require_once dirname(__FILE__) . '/includes/option-types/header-preview/class-fw-option-type-header-preview.php';
         }
 add_action('fw_option_types_init', 'unysonplus_include_custom_option_types');
 endif;
