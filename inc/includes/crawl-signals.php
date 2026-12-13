@@ -49,6 +49,76 @@ if ( ! function_exists( 'unysonplus_robots_txt_signals' ) ) {
 	add_filter( 'robots_txt', 'unysonplus_robots_txt_signals', 20, 2 );
 }
 
+if ( ! function_exists( 'unysonplus_llms_txt_skip' ) ) {
+	/**
+	 * Whether a page or post stays out of /llms.txt: anything search engines are
+	 * told not to index (the SEO extension's noindex, per page or per type), a
+	 * password-protected page, and WooCommerce's cart, checkout and account
+	 * pages. A list meant to point AI tools at the best content should not send
+	 * them to pages the site itself hides from search.
+	 *
+	 * @param WP_Post $post
+	 * @return bool
+	 */
+	function unysonplus_llms_txt_skip( $post ) {
+		if ( ! $post instanceof WP_Post || '' !== (string) $post->post_password ) {
+			return true;
+		}
+
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $wc_page ) {
+				if ( (int) wc_get_page_id( $wc_page ) === (int) $post->ID ) {
+					return true;
+				}
+			}
+		}
+
+		if ( function_exists( 'fw_seo_robots' ) && class_exists( 'FW_SEO_Context' ) ) {
+			$ctx = FW_SEO_Context::for_post( $post );
+			if ( $ctx && in_array( 'noindex', fw_seo_robots( $ctx ), true ) ) {
+				return true;
+			}
+		}
+
+		return (bool) apply_filters( 'unysonplus_llms_txt_skip', false, $post );
+	}
+}
+
+if ( ! function_exists( 'unysonplus_llms_txt_line' ) ) {
+	/**
+	 * One list line: "- [Title](url): description". The description is the
+	 * page's hand-written SEO description (the text search results show), else
+	 * its hand-written excerpt; left off when there is neither.
+	 *
+	 * @param WP_Post  $post
+	 * @param callable $clean
+	 * @return string '' when the post has no title.
+	 */
+	function unysonplus_llms_txt_line( $post, $clean ) {
+		$title = $clean( get_the_title( $post ) );
+		if ( '' === $title ) {
+			return '';
+		}
+
+		// Only a description someone WROTE: the SEO extension's automatic one is the
+		// page's opening words, which on a built page are often button labels and
+		// dates, and would make the list read as noise.
+		$desc = '';
+		if ( class_exists( 'FW_SEO_Store' ) && class_exists( 'FW_SEO_Chain' ) && class_exists( 'FW_SEO_Context' )
+			&& '' !== trim( (string) FW_SEO_Store::get_post( $post->ID, 'description' ) ) ) {
+			$ctx = FW_SEO_Context::for_post( $post );
+			if ( $ctx ) {
+				$desc = $clean( FW_SEO_Chain::resolve( 'description', $ctx ) );
+			}
+		}
+		if ( '' === $desc && has_excerpt( $post ) ) {
+			$desc = $clean( get_the_excerpt( $post ) );
+		}
+
+		return '- [' . $title . '](' . get_permalink( $post ) . ')' . ( '' !== $desc ? ': ' . $desc : '' );
+	}
+}
+
 if ( ! function_exists( 'unysonplus_build_llms_txt' ) ) {
 	/**
 	 * Build (and cache) the /llms.txt body.
@@ -68,6 +138,16 @@ if ( ! function_exists( 'unysonplus_build_llms_txt' ) ) {
 
 		$name = $clean( get_bloginfo( 'name' ) );
 		$desc = $clean( get_bloginfo( 'description' ) );
+
+		// The SEO extension's identity description says who is behind the site in a
+		// sentence or two, which is what this summary line is for; the tagline is
+		// the fallback.
+		if ( class_exists( 'FW_SEO_Settings' ) ) {
+			$about = $clean( FW_SEO_Settings::get( 'schema_description', '' ) );
+			if ( '' !== $about ) {
+				$desc = $about;
+			}
+		}
 
 		$lines   = array();
 		$lines[] = '# ' . ( '' !== $name ? $name : home_url( '/' ) );
@@ -89,11 +169,13 @@ if ( ! function_exists( 'unysonplus_build_llms_txt' ) ) {
 			$lines[] = '';
 			$lines[] = '## Pages';
 			foreach ( $pages as $pg ) {
-				$title = $clean( get_the_title( $pg ) );
-				if ( '' === $title ) {
+				if ( unysonplus_llms_txt_skip( $pg ) ) {
 					continue;
 				}
-				$lines[] = '- [' . $title . '](' . get_permalink( $pg ) . ')';
+				$line = unysonplus_llms_txt_line( $pg, $clean );
+				if ( '' !== $line ) {
+					$lines[] = $line;
+				}
 			}
 		}
 
@@ -108,11 +190,13 @@ if ( ! function_exists( 'unysonplus_build_llms_txt' ) ) {
 			$lines[] = '';
 			$lines[] = '## Recent posts';
 			foreach ( $posts as $p ) {
-				$title = $clean( get_the_title( $p ) );
-				if ( '' === $title ) {
+				if ( unysonplus_llms_txt_skip( $p ) ) {
 					continue;
 				}
-				$lines[] = '- [' . $title . '](' . get_permalink( $p ) . ')';
+				$line = unysonplus_llms_txt_line( $p, $clean );
+				if ( '' !== $line ) {
+					$lines[] = $line;
+				}
 			}
 		}
 
@@ -165,4 +249,5 @@ if ( ! function_exists( 'unysonplus_flush_llms_txt_cache' ) ) {
 	}
 	add_action( 'save_post', 'unysonplus_flush_llms_txt_cache' );
 	add_action( 'deleted_post', 'unysonplus_flush_llms_txt_cache' );
+	add_action( 'update_option_blogdescription', 'unysonplus_flush_llms_txt_cache' );
 }
