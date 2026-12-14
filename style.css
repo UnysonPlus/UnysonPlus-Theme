@@ -4,7 +4,7 @@ Theme Name:     Unyson+ Theme
 Theme URI:      http://lastimosa.com.ph/unysonplus
 Description:    Bootstrap 5 WordPress theme for the Unyson+ framework. Requires the UnysonPlus plugin (the Unyson+ framework) to be installed and active — without it the theme’s features are disabled and an admin notice prompts you to install it.
 Requires Plugins: unysonplus
-Version: 2.6.77
+Version: 2.6.79
 Author:         Jon-Michael Lastimosa
 Author URI:     http://jon-michael.lastimosa.com.ph
 License:        GNU General Public License v2 or later
@@ -480,6 +480,12 @@ body.unyson.page-builder .site-content { padding-block: 0; }
 .post-thumb--ratio-4-3  { aspect-ratio: 4 / 3; }
 .post-thumb--ratio-1-1  { aspect-ratio: 1 / 1; }
 .post-thumb--ratio-original img { height: auto; }
+/* WooCommerce core's `.woocommerce img{height:auto}` (0,1,1) loads later and would win over
+   `.post-thumb img`, leaving a grey strip under a wide photo in a 16:9 / 4:3 / 1:1 box. */
+.woocommerce .post-thumb img,
+.woocommerce-page .post-thumb img { height: 100%; }
+.woocommerce .post-thumb--ratio-original img,
+.woocommerce-page .post-thumb--ratio-original img { height: auto; }
 
 .post-entry .entry-meta,
 .entry-header > .entry-meta {

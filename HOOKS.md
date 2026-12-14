@@ -100,7 +100,7 @@ The theme exposes ~20 filters, grouped below. Add a callback and return the modi
 | `unysonplus_emit_meta` | Short-circuit `<head>` meta emission (return false to skip) |
 | `unysonplus_emit_schema` | Short-circuit JSON-LD schema emission |
 | `unysonplus_schema_same_as` | The schema `sameAs` URL list |
-| `unysonplus_llms_txt` | The generated `llms.txt` body |
+| `unysonplus_llms_txt` | The generated `llms.txt` body (since theme 2.6.79 written by the SEO extension, which still applies this filter) |
 
 ### WooCommerce
 `unysonplus_woocommerce_loop_columns`, `unysonplus_woocommerce_products_per_page`,
