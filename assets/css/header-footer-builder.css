@@ -339,12 +339,16 @@
 
 /* Hide on scroll down — an independent toggle (.site-header--hide); header-behaviors.js toggles .is-hidden. */
 .site-header--hide { transition: transform .3s ease; will-change: transform; }
+/* A sticky header sets its own transition in style.css (0,2,0), which dropped the slide and made the
+   header pop in and out. Name all three here. */
+.site-header.site-header--hide.header-sticky { transition: transform .3s ease, background-color var(--transition-base), box-shadow var(--transition-base); }
 .site-header--hide.is-hidden { transform: translateY(-100%); }
 /* Keyboard a11y: a header holding focus (or an open menu) is never left off-screen. */
 .site-header--hide.is-hidden:focus-within { transform: none; }
 /* Reduced motion: the JS bails, but if is-hidden is ever set, don't animate. */
 @media (prefers-reduced-motion: reduce) {
-	.site-header--hide { transition: none; }
+	.site-header--hide,
+	.site-header.site-header--hide.header-sticky { transition: none; }
 }
 
 /* =========================================================

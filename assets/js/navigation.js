@@ -294,7 +294,8 @@
 		header.parentNode.insertBefore( sentinel, header );
 
 		var io = new IntersectionObserver( function ( entries ) {
-			header.classList.toggle( 'is-stuck', ! entries[0].isIntersecting );
+			// .is-resting: a hide-on-scroll overlay header still leaving with the page (header-behaviors.js).
+			header.classList.toggle( 'is-stuck', ! entries[0].isIntersecting && ! header.classList.contains( 'is-resting' ) );
 		}, { threshold: 0 } );
 		io.observe( sentinel );
 	}
