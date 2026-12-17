@@ -160,3 +160,42 @@ add_filter( 'unysonplus_self_hosted_font_families', function ( $families ) {
 	}
 	return array_values( array_unique( $families ) );
 } );
+
+if ( ! function_exists( 'unysonplus_font_families_in_css' ) ) :
+/**
+ * The families a piece of CSS declares itself: every @font-face that has both a font-family and a src.
+ *
+ * @param string $css
+ * @return string[] Family names, as written (quotes removed).
+ */
+function unysonplus_font_families_in_css( $css ) {
+	$css = (string) $css;
+	if ( false === stripos( $css, '@font-face' ) ) { return array(); }
+	$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+	if ( ! preg_match_all( '#@font-face\s*\{([^{}]*)\}#i', (string) $css, $m ) ) { return array(); }
+	$out = array();
+	foreach ( $m[1] as $body ) {
+		if ( ! preg_match( '#(?:^|[;\s])src\s*:\s*[^;]*\burl\(#i', $body ) ) { continue; } // names a font but loads nothing
+		if ( preg_match( '#(?:^|[;\s])font-family\s*:\s*([^;]+)#i', $body, $f ) ) {
+			$name = trim( $f[1], " \t\r\n'\"" );
+			if ( '' !== $name ) { $out[] = $name; }
+		}
+	}
+	return array_values( array_unique( $out ) );
+}
+endif;
+
+/**
+ * The same holds for a family the site's own Custom CSS (Theme Settings > Misc) declares with @font-face: a font
+ * pasted there, as a file address or embedded as data, is this site's copy of it. Asking Google for the family
+ * as well downloaded it a second time about a second into the page, and a speed test then tied the heading set
+ * in it to that late file. As with an uploaded font, the site's copy is the one used: weights or scripts it does
+ * not hold fall back to the next font in the stack instead of coming from Google.
+ */
+add_filter( 'unysonplus_self_hosted_font_families', function ( $families ) {
+	$families = is_array( $families ) ? $families : array();
+	if ( ! function_exists( 'unysonplus_misc_get' ) ) { return $families; }
+	$css = unysonplus_misc_get( 'custom_css', '' );
+	if ( ! is_string( $css ) || '' === $css ) { return $families; }
+	return array_values( array_unique( array_merge( $families, unysonplus_font_families_in_css( $css ) ) ) );
+} );
