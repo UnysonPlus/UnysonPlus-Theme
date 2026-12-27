@@ -4,7 +4,7 @@ Theme Name:     Unyson+ Theme
 Theme URI:      http://lastimosa.com.ph/unysonplus
 Description:    Bootstrap 5 WordPress theme for the Unyson+ framework. Requires the UnysonPlus plugin (the Unyson+ framework) to be installed and active — without it the theme’s features are disabled and an admin notice prompts you to install it.
 Requires Plugins: unysonplus
-Version: 2.6.81
+Version: 2.6.82
 Author:         Jon-Michael Lastimosa
 Author URI:     http://jon-michael.lastimosa.com.ph
 License:        GNU General Public License v2 or later
@@ -1078,7 +1078,10 @@ a.header-icon-text:hover { opacity: 0.85; }
    .sticky to #masthead; the mobile swap takes over below 768px. */
 .site-logo--sticky,
 .site-logo--mobile,
-.site-logo--transparent { display: none; }
+.site-logo--transparent,
+.site-title .site-logo--sticky,
+.site-title .site-logo--mobile,
+.site-title .site-logo--transparent { display: none; } /* the .site-title forms (0,2,0) outrank `.site-title img, .navbar-brand img { display: block }` (0,1,1) above, which otherwise showed every variant beside the default logo. Each show rule below is at least as specific and comes later. */
 #masthead.sticky .has-sticky-logo .site-logo--default { display: none; }
 #masthead.sticky .has-sticky-logo .site-logo--sticky { display: block; }
 /* Transparent-header logo: shown while the header is transparent AND not yet stuck
