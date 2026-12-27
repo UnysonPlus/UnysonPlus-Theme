@@ -214,6 +214,8 @@ if ( $hlg ) {
 		if ( unysonplus_header_layout_get( 'scroll_border', 'no' ) === 'yes' ) { $header_classes[] = 'site-header--scroll-border'; }
 		if ( unysonplus_header_layout_get( 'scroll_shadow', 'no' ) === 'yes' ) { $header_classes[] = 'site-header--scroll-shadow'; }
 		if ( $scroll_shrink )                                                  { $header_classes[] = 'site-header--scroll-shrink'; }
+		$scroll_toggle = unysonplus_header_layout_get( 'scroll_toggle_color', '' );
+		if ( function_exists( 'unysonplus_preset_color_to_css' ) && unysonplus_preset_color_to_css( $scroll_toggle ) !== '' ) { $header_classes[] = 'site-header--scroll-toggle'; }
 	}
 }
 

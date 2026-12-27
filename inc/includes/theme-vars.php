@@ -490,6 +490,11 @@ if ( ! function_exists( 'unysonplus_theme_vars_header_layout' ) ) :
 			$hslc = isset( $header_layout['scroll_link_color'] ) ? unysonplus_preset_color_to_css( $header_layout['scroll_link_color'] ) : '';
 			if ( $hslc !== '' ) { $out['--header-scroll-link'] = $hslc; }
 
+			// Scrolled menu-button colour — the CSS applies it only under .site-header--scroll-toggle
+			// (added by the header template when this resolves), so unset changes nothing.
+			$hstc = isset( $header_layout['scroll_toggle_color'] ) ? unysonplus_preset_color_to_css( $header_layout['scroll_toggle_color'] ) : '';
+			if ( $hstc !== '' ) { $out['--header-scroll-toggle'] = $hstc; }
+
 			// Glass blur radius (both glass states). CSS falls back to the historic 10px.
 			$hgb = unysonplus_css_length( isset( $header_layout['header_glass_blur'] ) ? $header_layout['header_glass_blur'] : '' );
 			if ( $hgb !== '' ) { $out['--glass-blur'] = $hgb; }

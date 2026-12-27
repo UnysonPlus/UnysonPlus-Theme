@@ -337,6 +337,14 @@
    painted a white-filled CTA in the header's near-white text and made it unreadable on scroll (a real-site
    audit). The exclusion above is the fix; this comment is here so it is not "simplified" back. */
 
+/* Scrolled menu-button colour (Header -> Layout -> Appearance on scroll -> Scrolled Menu Button Color).
+   The phone menu button sets its Toggle Colour inline (--toggle-color on the button), which a var on the
+   header cannot outrank, so these rules recolour the parts directly. The class is only added when the
+   option is set, so an unset option leaves the button exactly as it was. */
+.site-header--scroll-toggle.is-stuck .menu-toggle { color: var(--header-scroll-toggle); }
+.site-header--scroll-toggle.is-stuck .menu-toggle .menu-toggle__bar { background-color: var(--header-scroll-toggle); }
+.site-header--scroll-toggle.is-stuck .menu-toggle .menu-toggle__label { color: var(--header-scroll-toggle); }
+
 /* Hide on scroll down — an independent toggle (.site-header--hide); header-behaviors.js toggles .is-hidden. */
 .site-header--hide { transition: transform .3s ease; will-change: transform; }
 /* A sticky header sets its own transition in style.css (0,2,0), which dropped the slide and made the

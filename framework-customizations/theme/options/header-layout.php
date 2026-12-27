@@ -608,6 +608,20 @@ $options = [
 							'type'  => 'color-picker',
 							'value' => '',
 						],
+					/* The phone menu button keeps its Toggle Colour (Header -> Mobile & Tablet) when the
+					   header sticks, so a light button over a hero vanished on a light scrolled bar. */
+					'scroll_toggle_color' => function_exists( 'sc_color_field_compact' )
+						? sc_color_field_compact( [
+							'label' => __( 'Scrolled Menu Button Color', 'unysonplus' ),
+							'desc'  => __( 'Colour of the phone menu button (its bars, icon and label) once the header sticks (needs Change appearance on scroll). Empty keeps its Toggle Colour.', 'unysonplus' ),
+							'kind'  => 'text',
+						] )
+						: [
+							'label' => __( 'Scrolled Menu Button Color', 'unysonplus' ),
+							'desc'  => __( 'Colour of the phone menu button once the header sticks. Empty keeps its Toggle Colour.', 'unysonplus' ),
+							'type'  => 'color-picker',
+							'value' => '',
+						],
 					'sticky_shrink_height' => [
 						'label' => __( 'Shrunk Logo Height', 'unysonplus' ),
 						'desc'  => __( 'Logo height once the header shrinks (Shrink logo on scroll). Leave empty for the default (40px).', 'unysonplus' ),

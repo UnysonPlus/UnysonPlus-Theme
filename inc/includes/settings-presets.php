@@ -317,7 +317,7 @@ function _unysonplus_preset_group_header_layout() {
 		// here even though no built-in preset sets them: allowed_keys is also what a preset RESETS, so
 		// leaving them out would strand a hand-set Scrolled Header Height or Glass Blur after the user
 		// picks a different header preset.
-		'scroll_height', 'scroll_link_color', 'header_glass_blur', 'header_glass_saturate', 'header_shadow_depth',
+		'scroll_height', 'scroll_link_color', 'scroll_toggle_color', 'header_glass_blur', 'header_glass_saturate', 'header_shadow_depth',
 	);
 	$topd = function ( $design, $sub = array() ) {   // header_mode for a Top design
 		return array( 'mode' => 'top', 'top' => array( 'header_design' => array_merge( array( 'design' => $design ), $sub ) ) );
