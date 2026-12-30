@@ -61,21 +61,63 @@ $sides_choice = function ( $variant, $label ) use ($sides_svg, $fw_upw_pal) {
 	return [ 'small' => [ 'height' => 52, 'src' => $uri ], 'large' => [ 'height' => 74, 'src' => $uri ] ];
 };
 
+/* Footer Entrance Animation: the page builder's own Entrance card (every Animate.css effect plus
+   Trigger / Speed / Delay / Easing / Sequence), saved under footer-only keys so it can never collide
+   with a page's own `animation` keys. Played on each footer column in turn (Sequence stagger).
+   The full field set is large, so it is built only where the settings form can be shown; a front-end
+   request (which reads saved values, not the form) gets a light stand-in with the same defaults. */
+$footer_entrance_fields = function () {
+	$ui = is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+	if ( ! $ui ) {
+		return [
+			'footer_animation'          => [ 'type' => 'hidden', 'value' => [ 'effect' => 'none' ] ],
+			'footer_animation_settings' => [ 'type' => 'hidden', 'value' => [] ],
+		];
+	}
+	$full  = function_exists( 'sc_get_animation_fields' ) ? sc_get_animation_fields() : [];
+	$stack = isset( $full['animation_stack']['options'] ) ? $full['animation_stack']['options'] : [];
+	if ( empty( $stack['animation'] ) || empty( $stack['animation_settings'] ) ) {
+		return [];
+	}
+	$anim = $stack['animation'];
+	$set  = $stack['animation_settings'];
+	unset( $anim['anim_meta'], $set['anim_attach'] );
+	$anim['label'] = __( 'Entrance Animation', 'unysonplus' );
+	$anim['desc']  = __( 'Animates the footer columns as the footer comes into view, one after another (set the gap in Sequence). The same effects as an element\'s Entrance card in the page builder. Visitors who ask for reduced motion see the footer without it. A footer made with the page builder uses its elements\' own Entrance cards instead.', 'unysonplus' );
+	unset( $anim['help'] );
+	return [
+		'footer_animation'          => $anim,
+		'footer_animation_settings' => $set,
+	];
+};
+
 $options = [
-	// Footer layout MODE — normal band vs. overlaid on the last section.
+	// Footer EFFECT — how the footer meets the page: a normal band, overlaid on the last section,
+	// or one of the scroll effects (Reveal / Lift-off / Slide Over). Replaces the old
+	// `footer_overlay_last_section` switch, which is still read when this is left on its default.
 	'group_footer_mode' => [
 		'type'    => 'group',
-		'title'   => __( 'Footer Mode', 'unysonplus' ),
+		'title'   => __( 'Footer Effect', 'unysonplus' ),
 		'options' => [
-			'footer_overlay_last_section' => [
-				'label'        => __( 'Overlay on Last Section', 'unysonplus' ),
-				'desc'         => __( 'Pin the footer to the BOTTOM of the page\'s last full-height section and overlay it, instead of rendering a separate band below the page — so the footer sits on the final scene. Ideal for cinematic / scroll-story pages, and it removes any blank tail after a pinned last section. For legibility over your last section set the footer Text / Link colours (below) and a Background scrim, and make that last section hold (not fade) at its end.', 'unysonplus' ),
-				'type'         => 'switch',
-				'value'        => 'no',
-				'right-choice' => [ 'value' => 'yes', 'label' => __( 'On', 'unysonplus' ) ],
-				'left-choice'  => [ 'value' => 'no',  'label' => __( 'Off', 'unysonplus' ) ],
+			'footer_effect' => [
+				'label'   => __( 'Footer Effect', 'unysonplus' ),
+				'desc'    => __( 'How the footer arrives at the end of the page. Reveal and Lift-off need a footer that fits on the screen: a taller footer (often on phones) falls back to Normal. All three switch off for visitors who ask for reduced motion.', 'unysonplus' ),
+				'help'    => __( 'Normal: a band below the page. Overlay on Last Section: the footer sits on the bottom of the last full-height section (set a Background scrim and Text colours for legibility). Reveal: the page scrolls away and uncovers the footer, fixed underneath. Lift-off: like Reveal, and the page also shrinks a little and rounds its bottom corners, like a lid lifting. Slide Over: the last section stays put and the footer slides up over it, with rounded top corners and a soft shadow.', 'unysonplus' ),
+				'type'    => 'select',
+				'value'   => '',
+				'choices' => [
+					''        => __( 'Normal', 'unysonplus' ),
+					'overlay' => __( 'Overlay on Last Section', 'unysonplus' ),
+					'reveal'  => __( 'Reveal (the page scrolls away to uncover it)', 'unysonplus' ),
+					'lift'    => __( 'Lift-off (the page lifts like a lid)', 'unysonplus' ),
+					'slide'   => __( 'Slide Over (it slides up over the last section)', 'unysonplus' ),
+				],
 			],
 		],
+	],
+	'group_footer_entrance' => [
+		'type'    => 'group',
+		'options' => $footer_entrance_fields(),
 	],
 	// Background Color + Image + Overlay are now one Background Pro control (Video
 	// disabled): colour, gradient and image (with position / size / repeat). To tint

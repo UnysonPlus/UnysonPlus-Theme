@@ -369,7 +369,16 @@ function unysonplus_render_footer_column( $column_data, $col_class ) {
         $column_data = apply_filters( 'unysonplus_hf_column_elements', $column_data, 'footer', '' );
         if ( empty( $column_data ) || ! is_array( $column_data ) ) return;
 
-        echo '<div class="' . esc_attr( $col_class ) . '">';
+        // Entrance Animation (Footer → Layout): each rendered column takes the next stagger step.
+        static $fcol_i = 0;
+        $fanim = function_exists( 'unysonplus_footer_entrance_attr' ) ? unysonplus_footer_entrance_attr( $fcol_i ) : array();
+        if ( $fanim ) {
+                $fcol_i++;
+                $fanim['class'] = trim( $col_class . ' ' . ( isset( $fanim['class'] ) ? $fanim['class'] : '' ) );
+                echo '<div ' . ( function_exists( 'fw_attr_to_html' ) ? fw_attr_to_html( $fanim ) : 'class="' . esc_attr( $fanim['class'] ) . '"' ) . '>'; // phpcs:ignore — fw_attr_to_html escapes
+        } else {
+                echo '<div class="' . esc_attr( $col_class ) . '">';
+        }
         echo '<div class="footer-column">';
 
         // Auto-group a RUN of 2+ consecutive LISTABLE elements (List Item, or the legacy Link / Icon Text)
@@ -962,8 +971,15 @@ function unysonplus_render_site_footer() {
 		// last full-height section and overlays it instead of a separate band. The JS in
 		// unysonplus_footer_overlay_boot() measures its height and only engages when the
 		// preceding section is tall enough to sit on.
-		if ( fw_get_db_settings_option( 'footer_overlay_last_section' ) === 'yes' ) {
+		// Footer Effect (Footer → Layout → Footer Effect): overlay / reveal / lift / slide.
+		$f_fx = function_exists( 'unysonplus_footer_effect' ) ? unysonplus_footer_effect() : '';
+		if ( 'overlay' === $f_fx ) {
 			$footer_classes[] = 'footer--overlay';
+		} elseif ( 'reveal' === $f_fx || 'lift' === $f_fx ) {
+			$footer_classes[] = 'footer--fx-reveal';
+			if ( 'lift' === $f_fx ) { $footer_classes[] = 'footer--fx-lift'; }
+		} elseif ( 'slide' === $f_fx ) {
+			$footer_classes[] = 'footer--fx-slide';
 		}
 		// Boxed Body (Footer → Layout → Boxed Body): the content bars sit in one inset panel
 		// (.footer__body styled by --footer-box-* from theme-vars.php); the copyright can join it.
@@ -1032,7 +1048,134 @@ function unysonplus_render_site_footer() {
 	} )();
 	</script>
 	<?php endif; ?>
+	<?php if ( in_array( 'footer--fx-reveal', $footer_classes, true ) || in_array( 'footer--fx-slide', $footer_classes, true ) ) { echo unysonplus_footer_effect_script(); } // phpcs:ignore — static markup ?>
 	<?php
+}
+endif;
+
+if ( ! function_exists( 'unysonplus_footer_effect' ) ) :
+/**
+ * The chosen Footer Effect: '' (Normal) | overlay | reveal | lift | slide. A site that never saved the
+ * new picker keeps the old "Overlay on Last Section" switch (footer_overlay_last_section = yes).
+ *
+ * @return string
+ */
+function unysonplus_footer_effect() {
+	static $fx = null;
+	if ( null !== $fx ) { return $fx; }
+	$fx = '';
+	if ( ! function_exists( 'fw_get_db_settings_option' ) ) { return $fx; }
+	$v = (string) fw_get_db_settings_option( 'footer_effect', '' );
+	if ( in_array( $v, array( 'overlay', 'reveal', 'lift', 'slide' ), true ) ) {
+		$fx = $v;
+	} elseif ( 'yes' === fw_get_db_settings_option( 'footer_overlay_last_section' ) ) {
+		$fx = 'overlay';
+	}
+	return $fx;
+}
+endif;
+
+if ( ! function_exists( 'unysonplus_footer_effect_script' ) ) :
+/**
+ * The runtime for Reveal / Lift-off / Slide Over. It marks the element just before the footer (the
+ * page content) as the stage, checks the effect can work (Reveal and Lift-off need a footer that fits
+ * on the screen; nothing runs under reduced motion) and adds .footer--fx-on. Lift-off and Slide Over
+ * then write their scroll progress (0..1) as --ffx-p on the stage. Printed once.
+ */
+function unysonplus_footer_effect_script() {
+	static $done = false;
+	if ( $done ) { return ''; }
+	$done = true;
+	return <<<'HTML'
+<script>
+( function () {
+	var f = document.getElementById( 'colophon' );
+	if ( ! f ) { return; }
+	var fx = f.classList.contains( 'footer--fx-slide' ) ? 'slide' : ( f.classList.contains( 'footer--fx-lift' ) ? 'lift' : 'reveal' );
+	var st = f.previousElementSibling;
+	while ( st && ( /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test( st.tagName ) || ! st.offsetHeight ) ) { st = st.previousElementSibling; }
+	if ( ! st ) { return; }
+	var rm = window.matchMedia ? window.matchMedia( '(prefers-reduced-motion: reduce)' ) : { matches: false };
+	var dim = null, on = false, raf = 0;
+	function tick() {
+		raf = 0;
+		if ( ! on || fx === 'reveal' ) { return; }
+		var vh = window.innerHeight || 1, p;
+		if ( fx === 'lift' ) {
+			p = ( vh - st.getBoundingClientRect().bottom ) / ( f.offsetHeight || 1 );
+		} else {
+			p = ( vh - f.getBoundingClientRect().top ) / vh;
+		}
+		p = Math.max( 0, Math.min( 1, p ) );
+		st.style.setProperty( '--ffx-p', p.toFixed( 4 ) );
+		st.classList.toggle( 'footer-fx-stage--moving', p > 0.001 );
+	}
+	function req() { if ( ! raf ) { raf = requestAnimationFrame( tick ); } }
+	function apply() {
+		var vh = window.innerHeight || 1;
+		var ok = ! rm.matches && ( fx === 'slide' || f.offsetHeight <= vh * 0.95 );
+		on = ok;
+		f.classList.toggle( 'footer--fx-on', ok );
+		st.classList.toggle( 'footer-fx-stage', ok );
+		st.classList.toggle( 'footer-fx-stage--' + fx, ok );
+		if ( fx === 'slide' ) {
+			if ( ok && ! dim ) { dim = document.createElement( 'div' ); dim.className = 'footer-fx-dim'; dim.setAttribute( 'aria-hidden', 'true' ); st.appendChild( dim ); }
+			st.style.top = ok ? Math.min( 0, vh - st.offsetHeight ) + 'px' : '';
+		}
+		if ( ! ok ) { st.style.removeProperty( '--ffx-p' ); st.classList.remove( 'footer-fx-stage--moving' ); }
+		req();
+	}
+	if ( document.readyState === 'loading' ) { document.addEventListener( 'DOMContentLoaded', apply ); } else { apply(); }
+	window.addEventListener( 'load', apply );
+	window.addEventListener( 'resize', apply, { passive: true } );
+	window.addEventListener( 'scroll', req, { passive: true } );
+	if ( rm.addEventListener ) { rm.addEventListener( 'change', apply ); }
+	if ( window.ResizeObserver ) { new ResizeObserver( function () { apply(); } ).observe( st ); }
+} )();
+</script>
+HTML;
+}
+endif;
+
+if ( ! function_exists( 'unysonplus_footer_entrance_attr' ) ) :
+/**
+ * The footer columns' Entrance Animation (Footer → Layout → Entrance Animation), built through the SAME
+ * sc_build_wrapper_attr pipeline an element's Entrance card uses. Returns the attribute array for column
+ * $index (0-based): the Sequence stagger is added to each column's delay. Empty when no effect is set.
+ *
+ * @param int $index Column number in the whole footer, from 0.
+ * @return array
+ */
+function unysonplus_footer_entrance_attr( $index ) {
+	static $base = null, $stagger = 0, $delay = 0.0;
+	if ( null === $base ) {
+		$base = array();
+		if ( function_exists( 'fw_get_db_settings_option' ) ) {
+			$anim = fw_get_db_settings_option( 'footer_animation' );
+			$set  = fw_get_db_settings_option( 'footer_animation_settings' );
+			$eff  = is_array( $anim ) && isset( $anim['effect'] ) ? (string) $anim['effect'] : 'none';
+			if ( 'none' !== $eff && '' !== $eff ) {
+				$atts  = array( 'animation' => $anim, 'animation_settings' => is_array( $set ) ? $set : array() );
+				$built = apply_filters( 'sc_build_wrapper_attr', array(), $atts );
+				if ( is_array( $built ) && ! empty( $built['data-sc-anim'] ) ) {
+					$base    = $built;
+					$seq     = ! ( is_array( $set ) && isset( $set['sequence'] ) && 'no' === $set['sequence'] );
+					$stagger = $seq ? ( isset( $set['sequence_stagger'] ) ? max( 0, min( 600, (int) $set['sequence_stagger'] ) ) : 90 ) : 0;
+					$delay   = is_array( $set ) && isset( $set['delay'] ) ? max( 0, (float) $set['delay'] ) : 0.0;
+					unset( $base['data-sc-anim-seq'], $base['data-sc-anim-stagger'] );
+				}
+			}
+		}
+	}
+	if ( ! $base ) { return array(); }
+	$attr = $base;
+	$d    = $delay + ( $stagger * (int) $index ) / 1000;
+	if ( $d > 0 ) {
+		$ds    = rtrim( rtrim( number_format( $d, 3, '.', '' ), '0' ), '.' ) . 's';
+		$style = isset( $attr['style'] ) ? preg_replace( '/--animate-delay:\s*[^;]+;?\s*/', '', (string) $attr['style'] ) : '';
+		$attr['style'] = trim( rtrim( trim( $style ), ';' ) . ( '' !== trim( $style ) ? '; ' : '' ) . '--animate-delay: ' . $ds . '; animation-delay: ' . $ds . ';' );
+	}
+	return $attr;
 }
 endif;
 

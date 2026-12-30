@@ -200,6 +200,51 @@ $options = [
 							],
 							'choices' => function_exists( 'unysonplus_footer_wordmark_effect_options' ) ? unysonplus_footer_wordmark_effect_options() : [],
 						],
+						// Accent: a picture (a character, an object, a sticker) that arrives at the wordmark's top
+						// edge when it scrolls into view. Each motion reveals the same settings.
+						'footer_wordmark_accent' => [
+							'type'    => 'multi-picker',
+							'label'   => false,
+							'desc'    => false,
+							'picker'  => [
+								'motion' => [
+									'label'   => __( 'Accent Picture', 'unysonplus' ),
+									'desc'    => __( 'A picture that arrives at the top edge of the wordmark when it scrolls into view: a mascot, an object, a sticker. Use a PNG, WebP or SVG with a see-through background. Visitors who ask for reduced motion see it in place.', 'unysonplus' ),
+									'type'    => 'select',
+									'value'   => 'none',
+									'choices' => [
+										'none' => __( 'None', 'unysonplus' ),
+										'peek' => __( 'Peek over the edge', 'unysonplus' ),
+										'drop' => __( 'Drop in', 'unysonplus' ),
+										'spin' => __( 'Spin in', 'unysonplus' ),
+									],
+								],
+							],
+							'choices' => ( function () {
+								$set = [
+									'footer_wordmark_accent_image' => [
+										'label'       => __( 'Picture', 'unysonplus' ),
+										'type'        => 'upload',
+										'images_only' => true,
+									],
+									'footer_wordmark_accent_x' => [
+										'label'      => __( 'Position Across (%)', 'unysonplus' ),
+										'desc'       => __( '0 = the left end of the wordmark, 50 = the middle, 100 = the right end.', 'unysonplus' ),
+										'type'       => 'slider',
+										'value'      => 50,
+										'properties' => [ 'min' => 0, 'max' => 100, 'step' => 1 ],
+									],
+									'footer_wordmark_accent_size' => [
+										'label'      => __( 'Size (px)', 'unysonplus' ),
+										'desc'       => __( 'The picture\'s height on a wide screen. It scales down with the wordmark on smaller screens.', 'unysonplus' ),
+										'type'       => 'slider',
+										'value'      => 140,
+										'properties' => [ 'min' => 40, 'max' => 400, 'step' => 5 ],
+									],
+								];
+								return [ 'peek' => $set, 'drop' => $set, 'spin' => $set ];
+							} )(),
+						],
 						'footer_wordmark_hide' => [
 							'label'   => __( 'Hide On', 'unysonplus' ),
 							'type'    => 'checkboxes',

@@ -137,7 +137,25 @@ if ( ! function_exists( 'unysonplus_footer_wordmark_cfg' ) ) :
 			'effect'     => $effect,
 			'effect_settings' => $fx_conf,
 			'link'       => isset( $v['footer_wordmark_link'] ) ? esc_url_raw( trim( (string) $v['footer_wordmark_link'] ) ) : '',
+			'accent'     => null,
 		);
+		// Accent picture: { motion: none|peek|drop|spin, <motion>: { image, x, size } }.
+		$acc = isset( $v['footer_wordmark_accent'] ) && is_array( $v['footer_wordmark_accent'] ) ? $v['footer_wordmark_accent'] : array();
+		$am  = isset( $acc['motion'] ) ? (string) $acc['motion'] : 'none';
+		if ( in_array( $am, array( 'peek', 'drop', 'spin' ), true ) && ! empty( $acc[ $am ] ) && is_array( $acc[ $am ] ) ) {
+			$as  = $acc[ $am ];
+			$ai  = isset( $as['footer_wordmark_accent_image'] ) ? $as['footer_wordmark_accent_image'] : '';
+			$src = function_exists( 'unysonplus_upload_option_src' ) ? (string) unysonplus_upload_option_src( $ai ) : ( is_array( $ai ) && ! empty( $ai['url'] ) ? $ai['url'] : '' );
+			if ( '' !== $src ) {
+				$cfg['accent'] = array(
+					'motion' => $am,
+					'src'    => $src,
+					'id'     => is_array( $ai ) && ! empty( $ai['attachment_id'] ) ? (int) $ai['attachment_id'] : 0,
+					'x'      => isset( $as['footer_wordmark_accent_x'] ) && is_numeric( $as['footer_wordmark_accent_x'] ) ? max( 0, min( 100, (float) $as['footer_wordmark_accent_x'] ) ) : 50,
+					'size'   => isset( $as['footer_wordmark_accent_size'] ) && is_numeric( $as['footer_wordmark_accent_size'] ) ? max( 40, min( 400, (int) $as['footer_wordmark_accent_size'] ) ) : 140,
+				);
+			}
+		}
 		return $cfg;
 	}
 endif;
@@ -201,6 +219,17 @@ if ( ! function_exists( 'unysonplus_footer_wordmark_html' ) ) :
 			$vars  .= '--fwm-chars:' . $chars . ';';
 			$inner  = '<span class="footer-wordmark__text">' . esc_html( $text ) . '</span>';
 		}
+		if ( ! empty( $c['accent'] ) ) {
+			$a       = $c['accent'];
+			$classes[] = 'footer-wordmark--has-accent';
+			$adims   = '';
+			$ameta   = $a['id'] ? wp_get_attachment_metadata( $a['id'] ) : array();
+			if ( ! empty( $ameta['width'] ) && ! empty( $ameta['height'] ) ) {
+				$adims = ' width="' . (int) $ameta['width'] . '" height="' . (int) $ameta['height'] . '"';
+			}
+			$inner .= '<span class="footer-wordmark__accent footer-wordmark__accent--' . esc_attr( $a['motion'] ) . '" style="--fwa-x:' . esc_attr( (string) $a['x'] ) . '%;--fwa-size:' . (int) $a['size'] . 'px">'
+				. '<img src="' . esc_url( $a['src'] ) . '" alt=""' . $adims . ' loading="lazy" decoding="async"></span>';
+		}
 		$tag  = '' !== $c['link'] ? 'a' : 'div';
 		$link = '' !== $c['link'] ? ' href="' . esc_url( $c['link'] ) . '" tabindex="-1"' : '';
 		/**
@@ -230,7 +259,7 @@ if ( ! function_exists( 'unysonplus_footer_wordmark_script' ) ) :
 		return <<<'HTML'
 <script>
 /* Footer Watermark Text: fit each text wordmark to its box once the real font has loaded (CSS already
-   gave a close guess), and run the Reveal effect when the wordmark scrolls into view. */
+   gave a close guess), and run the Reveal effect and the Accent picture when the wordmark scrolls into view. */
 ( function () {
 	document.querySelectorAll( '.footer-wordmark' ).forEach( function ( w ) {
 		var t = w.querySelector( '.footer-wordmark__text' );
@@ -245,6 +274,14 @@ if ( ! function_exists( 'unysonplus_footer_wordmark_script' ) ) :
 			fit();
 			if ( document.fonts && document.fonts.ready ) { document.fonts.ready.then( fit ); }
 			if ( window.ResizeObserver ) { new ResizeObserver( fit ).observe( w ); } else { window.addEventListener( 'resize', fit, { passive: true } ); }
+		}
+		if ( w.classList.contains( 'footer-wordmark--has-accent' ) ) {
+			var a = w.querySelector( '.footer-wordmark__accent' );
+			if ( a && ! window.IntersectionObserver ) { a.classList.add( 'is-in' ); }
+			else if ( a ) {
+				var ao = new IntersectionObserver( function ( es ) { es.forEach( function ( e ) { if ( e.isIntersecting ) { a.classList.add( 'is-in' ); ao.disconnect(); } } ); }, { threshold: 0.35 } );
+				ao.observe( w );
+			}
 		}
 		if ( w.classList.contains( 'footer-wordmark--fx-reveal' ) ) {
 			if ( ! window.IntersectionObserver || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) { w.classList.add( 'is-in' ); return; }

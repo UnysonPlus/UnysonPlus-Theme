@@ -4,7 +4,7 @@ Theme Name:     Unyson+ Theme
 Theme URI:      http://lastimosa.com.ph/unysonplus
 Description:    Bootstrap 5 WordPress theme for the Unyson+ framework. Requires the UnysonPlus plugin (the Unyson+ framework) to be installed and active — without it the theme’s features are disabled and an admin notice prompts you to install it.
 Requires Plugins: unysonplus
-Version: 2.6.83
+Version: 2.6.84
 Author:         Jon-Michael Lastimosa
 Author URI:     http://jon-michael.lastimosa.com.ph
 License:        GNU General Public License v2 or later
@@ -1690,6 +1690,61 @@ body.nav-scrollspy section[id] {
 	background-color: var(--footer-bg-color, transparent);
 }
 
+/* Footer Effect: Reveal / Lift-off / Slide Over (Footer → Layout → Footer Effect). The script in
+   unysonplus_footer_effect_script() marks the element before the footer (the page content) as
+   .footer-fx-stage and adds .footer--fx-on only when the effect can work (Reveal and Lift-off need a
+   footer that fits on the screen; nothing runs under reduced motion), so without it the footer is a
+   normal band. Lift-off and Slide Over read their scroll progress from --ffx-p (0..1). */
+.footer.footer--fx-reveal.footer--fx-on {
+	position: sticky;
+	bottom: 0;
+	z-index: 0;
+}
+.footer-fx-stage--reveal,
+.footer-fx-stage--lift {
+	position: relative;
+	z-index: 1;
+	box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .28);
+}
+/* The page needs an opaque backdrop to hide the footer behind it. It is painted on a layer inset by 1px
+   rather than on the stage itself, so at a rounded, scaled edge only the page's own sections show (a
+   stage background bleeds through the anti-aliased edge as a light hairline). */
+.footer-fx-stage--reveal::before,
+.footer-fx-stage--lift::before {
+	content: "";
+	position: absolute;
+	inset: 0 1px 1px;
+	z-index: -1;
+	background-color: var(--site-bg-color, #fff);
+	pointer-events: none;
+}
+.footer-fx-stage--lift.footer-fx-stage--moving {
+	transform: scale(calc(1 - .06 * var(--ffx-p, 0)));
+	transform-origin: 50% 100%;
+	border-radius: 0 0 calc(40px * var(--ffx-p, 0)) calc(40px * var(--ffx-p, 0));
+	overflow: clip;
+	box-shadow: 0 30px 70px -20px rgba(0, 0, 0, calc(.2 + .25 * var(--ffx-p, 0)));
+}
+.footer-fx-stage--slide {
+	position: sticky;
+	z-index: 0;
+}
+.footer-fx-dim {
+	position: absolute;
+	inset: 0;
+	z-index: 50;
+	pointer-events: none;
+	background: #000;
+	opacity: calc(.45 * var(--ffx-p, 0));
+}
+.footer.footer--fx-slide.footer--fx-on {
+	z-index: 1;
+	border-radius: 28px 28px 0 0;
+	box-shadow: 0 -24px 60px -12px rgba(0, 0, 0, .3);
+	background-color: var(--footer-bg-color, var(--site-bg-color, #fff));
+}
+.footer--fx-slide.footer--fx-on.footer--has-wordmark { overflow: hidden; }
+
 /* Footer border (Footer → Layout → Border). ONE shared width / style / colour, applied
    to any combination of edges — .footer--bt (top), .footer--br (right), .footer--bb
    (bottom), .footer--bl (left), set by the multi-select Border Sides picker. Invisible
@@ -2251,6 +2306,30 @@ a.footer-wordmark { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
 	.footer-wordmark--fx-reveal .footer-wordmark__text,
 	.footer-wordmark--fx-reveal .footer-wordmark__img { transform: none; opacity: var(--fwm-opacity, .1); transition: none; }
+}
+
+/* Accent picture (Watermark Text → Accent Picture): sits on the wordmark's top edge, across at --fwa-x,
+   --fwa-size tall (scaled down with the wordmark). The script adds .is-in when the wordmark scrolls into
+   view. Peek clips the picture at the edge so it rises from behind the letters; Drop falls in from above;
+   Spin turns in from small. */
+.footer-wordmark__accent {
+	position: absolute;
+	left: var(--fwa-x, 50%);
+	bottom: 100%;
+	height: min(var(--fwa-size, 140px), 22cqi);
+	transform: translateX(-50%);
+	pointer-events: none;
+	line-height: 0;
+	z-index: 1;
+}
+.footer-wordmark__accent img { display: block; height: 100%; width: auto; max-width: none; }
+.footer-wordmark__accent--peek { overflow: hidden; }
+.footer-wordmark__accent--peek img { transform: translateY(102%); transition: transform 1s cubic-bezier(.16, 1, .3, 1) .15s; }
+.footer-wordmark__accent--drop img { transform: translateY(-140%); opacity: 0; transition: transform .9s cubic-bezier(.22, 1, .36, 1) .1s, opacity .3s ease .1s; }
+.footer-wordmark__accent--spin img { transform: rotate(-200deg) scale(.3); opacity: 0; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1) .1s, opacity .4s ease .1s; }
+.footer-wordmark__accent.is-in img { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+	.footer-wordmark__accent img { transform: none !important; opacity: 1 !important; transition: none !important; }
 }
 
 /* Hide On (its own rules: the builder's hide-* utilities are not loaded on every page). */
